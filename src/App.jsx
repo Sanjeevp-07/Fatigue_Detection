@@ -1,0 +1,20 @@
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import Nav from "./components/Nav";
+import HomePage from "./pages/HomePage";
+import LiveEEGPage from "./pages/LiveEEGPage";
+import DataCollectPage from "./pages/DataCollectPage";
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <div style={{ minHeight: "100vh", background: "#030810" }}>
+        <Nav />
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/live" element={<LiveEEGPage />} />
+          <Route path="/collect" element={<DataCollectPage />} />
+        </Routes>
+      </div>
+    </BrowserRouter>
+  );
+}
