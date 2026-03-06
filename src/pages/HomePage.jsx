@@ -10,7 +10,7 @@ const features = [
   },
   {
     icon: "🧠",
-    title: "Neural Signal Processing",
+    title: "fatigue detection",
     desc: "Hardware-level differential amplification (AD620) and software high-pass filtering remove DC drift and motion artifacts.",
     color: COLORS.ch2,
   },
