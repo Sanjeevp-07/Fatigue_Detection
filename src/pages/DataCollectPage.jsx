@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import StatPill from "../components/StatPill";
 import { COLORS, SAMPLE_RATE, TARGET_DURATION } from "../constants/theme";
 import { generateEEGSample, formatTime, exportSessionCSV } from "../utils/eegUtils";
+import BrainAvatar from "../components/Brainavatar";
 
 export default function DataCollectPage() {
   const [sessions, setSessions] = useState([]);
@@ -118,14 +119,38 @@ export default function DataCollectPage() {
           post-lecture (fatigued)
         </p>
       </div>
+      <div style={{ marginBottom: 40 }}>
+        
+      <BrainAvatar
+          recording={recording}
+          sessionType={sessionType}
+  />
+</div>
+<div style={{
+  textAlign: "center",
+  marginTop: 12,
+  marginBottom: 10,
+  color: COLORS.muted,
+  fontSize: 13,
+  letterSpacing: 1
+}}>
+  {recording
+    ? "Analyzing Brain Signals..."
+    : "System Ready — Waiting to Start"}
+</div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "380px 1fr", gap: 24 }}>
+
+      <div style={{ display: "grid", gridTemplateColumns: "360px 1fr",
+                    alignItems: "start", gap: 24 }}>
         {/* ── Left Panel: Controls ── */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+        <div style={{ display: "flex", flexDirection: "column",position: "sticky",
+                      top: 90, gap: 16 }}>
           {/* Session Config Card */}
           <div
             style={{
               background: COLORS.card,
+              backdropFilter: "blur(10px)",
+              boxShadow: "0 10px 30px rgba(0,0,0,0.25)",
               border: `1px solid ${COLORS.border}`,
               borderRadius: 12,
               padding: 24,
@@ -230,6 +255,16 @@ export default function DataCollectPage() {
                 <div
                   style={{
                     display: "flex",
+                    background: `
+                            linear-gradient(
+                            90deg,
+                            ${COLORS.accent},
+                            ${COLORS.accent2},
+                            ${COLORS.accent}
+)
+`,
+backgroundSize: "200% 100%",
+animation: "flow 3s linear infinite",
                     justifyContent: "space-between",
                     marginBottom: 8,
                   }}
@@ -293,6 +328,8 @@ export default function DataCollectPage() {
                 style={{
                   width: "100%",
                   background: `linear-gradient(135deg, ${COLORS.accent}, ${COLORS.accent2})`,
+                  transition: "all 0.3s ease",
+                  boxShadow: `0 8px 25px ${COLORS.accent}55`,
                   color: "#000",
                   border: "none",
                   fontFamily: "'Space Mono', monospace",
@@ -312,8 +349,8 @@ export default function DataCollectPage() {
                 style={{
                   width: "100%",
                   background: "transparent",
-                  color: COLORS.danger,
-                  border: `1px solid ${COLORS.danger}`,
+                  color: COLORS.warn,
+                  border: `1px solid ${COLORS.warn}`,
                   fontFamily: "'Space Mono', monospace",
                   fontSize: 11,
                   letterSpacing: 2,
@@ -331,6 +368,8 @@ export default function DataCollectPage() {
           <div
             style={{
               background: COLORS.card,
+              backdropFilter: "blur(10px)",
+              boxShadow: "0 10px 30px rgba(0,0,0,0.25)",
               border: `1px solid ${COLORS.border}`,
               borderRadius: 12,
               padding: 24,
@@ -383,6 +422,8 @@ export default function DataCollectPage() {
         <div
           style={{
             background: COLORS.card,
+            backdropFilter: "blur(10px)",
+            boxShadow: "0 10px 30px rgba(0,0,0,0.25)",
             border: `1px solid ${COLORS.border}`,
             borderRadius: 12,
             padding: 24,
@@ -411,6 +452,9 @@ export default function DataCollectPage() {
                 onClick={exportAll}
                 style={{
                   background: "transparent",
+                  boxShadow: recording
+                            ? `0 0 20px ${COLORS.accent}, 0 0 40px ${COLORS.accent}55`
+                            : "none",
                   color: COLORS.accent3,
                   border: `1px solid ${COLORS.accent3}44`,
                   fontFamily: "'Space Mono', monospace",
@@ -484,6 +528,9 @@ export default function DataCollectPage() {
                     gridTemplateColumns: "1fr 1fr 80px 110px 60px",
                     gap: 8,
                     padding: "12px",
+                    borderLeft: `3px solid ${
+                    s.sessionType === "pre" ? COLORS.ch3 : COLORS.ch2
+}`,
                     borderRadius: 6,
                     marginBottom: 4,
                     background: "#050d1e",

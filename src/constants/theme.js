@@ -1,18 +1,20 @@
 export const COLORS = {
-  bg: "#030810",
-  surface: "#080f1e",
-  card: "#0a1528",
-  border: "#0e2040",
-  accent: "#00e5ff",
-  accent2: "#7b2fff",
-  accent3: "#00ff9d",
-  warn: "#ff9500",
-  danger: "#ff3366",
-  text: "#c8dff5",
-  muted: "#4a6480",
-  ch1: "#00e5ff",
-  ch2: "#7b2fff",
-  ch3: "#00ff9d",
+  bg: "#0f172a",
+  card: "rgba(255,255,255,0.05)",
+  border: "rgba(255,255,255,0.12)",
+  text: "#e2e8f0",
+  muted: "#94a3b8",
+
+  accent: "#7c3aed",   // violet
+  accent2: "#22d3ee",  // cyan
+  accent3: "#38bdf8",
+
+  ch1: "#7c3aed",
+  ch2: "#22d3ee",
+  ch3: "#38bdf8",
+
+  warn: "#f59e0b",
+  danger: "#ef4444",
 };
 
 export const SAMPLE_RATE = 250;

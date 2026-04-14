@@ -7,7 +7,7 @@ import DataCollectPage from "./pages/DataCollectPage";
 export default function App() {
   return (
     <BrowserRouter>
-      <div style={{ minHeight: "100vh", background: "#030810" }}>
+      <div style={{ minHeight: "100vh", background: "radial-gradient(circle at top, #1e293b, #020617)" }}>
         <Nav />
         <Routes>
           <Route path="/" element={<HomePage />} />

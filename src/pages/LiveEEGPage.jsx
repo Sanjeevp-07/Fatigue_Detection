@@ -111,16 +111,66 @@ export default function LiveEEGPage() {
   ];
 
   return (
-    <div style={{ maxWidth: 1200, margin: "0 auto", padding: "40px 40px" }}>
+    <div style={{ 
+      minHeight: "100vh",
+      background: `
+        radial-gradient(circle at 10% 20%, rgba(99,102,241,0.15), transparent 40%),
+        radial-gradient(circle at 90% 10%, rgba(236,72,153,0.12), transparent 40%),
+        linear-gradient(135deg, #020617, #0f172a) `,
+        padding: "40px",
+    }}
+  >
       {/* Header */}
       <div
-        style={{
+  style={{
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 20,
+    padding: "12px 18px",
+    borderRadius: 12,
+    background: "rgba(255,255,255,0.05)",
+    border: `1px solid ${COLORS.border}`,
+  }}
+>
+  {/* Left */}
+  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+    <div
+      style={{
+        width: 10,
+        height: 10,
+        borderRadius: "50%",
+        background: connected ? "#22c55e" : "#64748b",
+        boxShadow: connected ? "0 0 12px #22c55e" : "none",
+        animation: connected ? "pulse 1.2s infinite" : "none",
+      }}
+    />
+    <span style={{ color: "#fff", fontWeight: 600 }}>
+      {connected ? "LIVE EEG STREAM" : "IDLE"}
+    </span>
+  </div>
+
+  {/* Right */}
+  <div style={{ display: "flex", gap: 20 }}>
+    <span style={{ color: COLORS.muted, fontSize: 12 }}>
+      {sampleRate} Hz
+    </span>
+    <span style={{ color: COLORS.muted, fontSize: 12 }}>
+      3 Channels
+    </span>
+  </div>
+</div>
+        <div
+          className="glass-card"
+          style={{
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
           marginBottom: 32,
-        }}
-      >
+          padding: 20,
+          borderRadius: 16,
+  }}
+>
         <div>
           <h2
             style={{
@@ -153,23 +203,31 @@ export default function LiveEEGPage() {
       </div>
 
       {/* Connection Controls */}
-      <div style={{ display: "flex", gap: 12, marginBottom: 32, flexWrap: "wrap" }}>
+        <div
+          className="glass-card"
+          style={{
+          display: "flex",
+          gap: 12,
+          marginBottom: 24,
+          flexWrap: "wrap",
+          padding: 16,
+          borderRadius: 16,
+  }}
+>
         {!connected ? (
           <>
             <button
               onClick={connectSerial}
               style={{
-                background: `linear-gradient(135deg, ${COLORS.accent}, ${COLORS.accent2})`,
-                color: "#000",
-                border: "none",
-                fontFamily: "'Space Mono', monospace",
-                fontSize: 11,
-                letterSpacing: 2,
-                padding: "10px 24px",
-                borderRadius: 6,
-                cursor: "pointer",
-                fontWeight: 700,
-              }}
+              background: "linear-gradient(135deg, #6366f1, #ec4899)",
+              color: "#fff",
+              border: "none",
+              padding: "12px 26px",
+              borderRadius: 10,
+              cursor: "pointer",
+              fontWeight: 600,
+              transition: "0.3s",
+}}
             >
               ⚡ CONNECT ESP32 (USB Serial)
             </button>
@@ -194,16 +252,13 @@ export default function LiveEEGPage() {
           <button
             onClick={disconnect}
             style={{
-              background: "transparent",
-              color: COLORS.danger,
-              border: `1px solid ${COLORS.danger}44`,
-              fontFamily: "'Space Mono', monospace",
-              fontSize: 11,
-              letterSpacing: 2,
-              padding: "10px 24px",
-              borderRadius: 6,
-              cursor: "pointer",
-            }}
+            background: "rgba(255,255,255,0.05)",
+            color: "#fff",
+            border: "1px solid rgba(255,255,255,0.1)",
+            padding: "12px 26px",
+            borderRadius: 10,
+            cursor: "pointer",
+}}          
           >
             ■ DISCONNECT
           </button>
@@ -211,20 +266,52 @@ export default function LiveEEGPage() {
         {useSimulation && (
           <div
             style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-              color: COLORS.warn,
-              fontFamily: "'Space Mono', monospace",
-              fontSize: 10,
-              letterSpacing: 2,
-            }}
+            background: "rgba(255,0,0,0.1)",
+            color: "#f87171",
+            border: "1px solid rgba(248,113,113,0.3)",
+            padding: "12px 26px",
+            borderRadius: 10,
+            cursor: "pointer",
+}}
           >
             ⚠ SIMULATION MODE — Connect real ESP32 for actual EEG data
           </div>
         )}
       </div>
+      <div style={{ marginBottom: 20 }}>
+  <div
+    style={{
+      display: "flex",
+      justifyContent: "space-between",
+      marginBottom: 6,
+    }}
+  >
+    <span style={{ color: COLORS.muted, fontSize: 11 }}>
+      SIGNAL QUALITY
+    </span>
+    <span style={{ color: COLORS.accent, fontSize: 11 }}>
+      {connected ? "GOOD" : "NO SIGNAL"}
+    </span>
+  </div>
 
+  <div
+    style={{
+      height: 6,
+      borderRadius: 4,
+      background: "#0e2040",
+      overflow: "hidden",
+    }}
+  >
+    <div
+      style={{
+        width: connected ? "80%" : "10%",
+        height: "100%",
+        background: `linear-gradient(90deg, ${COLORS.accent}, ${COLORS.accent2})`,
+        transition: "0.5s",
+      }}
+    />
+  </div>
+</div>
       {/* Channel Amplitude Stats */}
       <div style={{ display: "flex", gap: 12, marginBottom: 24, flexWrap: "wrap" }}>
         <StatPill label="CH1 AMPLITUDE" value={stats.ch1} color={COLORS.ch1} unit="μV" />
@@ -233,18 +320,25 @@ export default function LiveEEGPage() {
       </div>
 
       {/* EEG Charts */}
+      
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         {channels.map((ch) => (
           <div
             key={ch.label}
+            className="glass-card"
             style={{
-              background: COLORS.card,
-              border: `1px solid ${ch.color}22`,
-              borderRadius: 10,
-              padding: "12px 16px",
-              overflow: "hidden",
-            }}
-          >
+               border: `1px solid ${ch.color}33`,
+               backgroundImage: `
+  linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+  linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)
+`,
+backgroundSize: "20px 20px",
+               borderRadius: 16,
+               padding: "14px 18px",
+               overflow: "hidden",
+               backdropFilter: "blur(14px)",
+  }}
+>
             <EEGChart
               data={ch.data}
               color={ch.color}

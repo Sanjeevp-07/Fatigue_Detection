@@ -40,186 +40,238 @@ const pipeline = [
 export default function HomePage() {
   const navigate = useNavigate();
 
-  return (
-    <div style={{ maxWidth: 1100, margin: "0 auto", padding: "60px 40px" }}>
+ return (
+      <div
+       style={{
+       minHeight: "100vh",
+       background: `
+             radial-gradient(circle at top, #1e293b, #020617 70%),
+             linear-gradient(180deg, #020617, #020617)`
+    }}
+  >
+    <div
+      style={{
+        maxWidth: 1100,
+        margin: "0 auto",
+        padding: "60px 40px",
+        position: "relative",
+        zIndex: 1,
+      }}
+    >
       {/* Hero */}
-      <div style={{ textAlign: "center", marginBottom: 80 }}>
-        <div
-          style={{
-            display: "inline-block",
-            background: `${COLORS.accent}11`,
-            border: `1px solid ${COLORS.accent}33`,
-            borderRadius: 20,
-            padding: "6px 20px",
-            color: COLORS.accent,
-            fontFamily: "'Space Mono', monospace",
-            fontSize: 10,
-            letterSpacing: 4,
-            marginBottom: 24,
-          }}
-        >
-          BIOMEDICAL SIGNAL PROCESSING · EEG FATIGUE DETECTION
-        </div>
+      {/* Hero - Redesigned */}
+<div
+  style={{
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+    gap: 40,
+    alignItems: "center",
+    marginBottom: 100,
+  }}
+>
+  {/* LEFT SIDE */}
+  <div>
+    <div
+      style={{
+        background: `${COLORS.accent}15`,
+        border: `1px solid ${COLORS.accent}40`,
+        display: "inline-block",
+        padding: "6px 18px",
+        borderRadius: 30,
+        fontSize: 11,
+        letterSpacing: 2,
+        color: COLORS.accent,
+        marginBottom: 20,
+      }}
+    >
+      EEG FATIGUE DETECTION SYSTEM
+    </div>
 
-        <h1
-          style={{
-            fontFamily: "'Syne', sans-serif",
-            fontSize: "clamp(36px, 6vw, 72px)",
-            fontWeight: 800,
-            color: "#fff",
-            lineHeight: 1.1,
-            margin: "0 0 20px",
-            letterSpacing: -2,
-          }}
-        >
-          Detect Cognitive Fatigue
-          <br />
-          <span
-            style={{
-              background: `linear-gradient(90deg, ${COLORS.accent}, ${COLORS.accent2})`,
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-            }}
-          >
-            Before It Affects You
-          </span>
-        </h1>
+    <h1
+      style={{
+        fontSize: "clamp(40px, 5vw, 64px)",
+        textShadow: "0 0 25px rgba(99,102,241,0.25)",
+        fontWeight: 800,
+        lineHeight: 1.1,
+        marginBottom: 20,
+      }}
+    >
+      Smarter Way to Detect
+      <br />
+      <span
+        style={{
+          background: `linear-gradient(90deg, ${COLORS.accent}, ${COLORS.accent2})`,
+          WebkitBackgroundClip: "text",
+          WebkitTextFillColor: "transparent",
+        }}
+      >
+        Mental Fatigue
+      </span>
+    </h1>
 
-        <p
-          style={{
-            color: COLORS.muted,
-            fontSize: 16,
-            lineHeight: 1.7,
-            maxWidth: 600,
-            margin: "0 auto 40px",
-          }}
-        >
-          A low-cost, wearable EEG system that uses brainwave analysis to detect
-          mental fatigue in real time — built for classrooms, workplaces, and
-          anywhere cognitive performance matters.
-        </p>
+    <p
+      style={{
+        color: COLORS.muted,
+        fontSize: 15,
+        lineHeight: 1.7,
+        marginBottom: 30,
+        maxWidth: 500,
+      }}
+    >
+      Monitor brain activity in real time using a low-cost wearable EEG system.
+      Designed for students, professionals, and high-performance environments.
+    </p>
 
-        <div style={{ display: "flex", gap: 12, justifyContent: "center" }}>
-          <button
-            onClick={() => navigate("/live")}
-            style={{
-              background: `linear-gradient(135deg, ${COLORS.accent}, ${COLORS.accent2})`,
-              color: "#000",
-              border: "none",
-              fontFamily: "'Space Mono', monospace",
-              fontSize: 11,
-              letterSpacing: 2,
-              padding: "12px 28px",
-              borderRadius: 6,
-              fontWeight: 700,
-              cursor: "pointer",
-            }}
-          >
-            VIEW LIVE EEG →
-          </button>
-          <button
-            onClick={() => navigate("/collect")}
-            style={{
-              border: `1px solid ${COLORS.border}`,
-              background: "transparent",
-              color: COLORS.text,
-              fontFamily: "'Space Mono', monospace",
-              fontSize: 11,
-              letterSpacing: 2,
-              padding: "12px 28px",
-              borderRadius: 6,
-              cursor: "pointer",
-            }}
-          >
-            COLLECT DATA
-          </button>
-        </div>
-      </div>
+    <div style={{ display: "flex", gap: 15 }}>
+      <button
+        onClick={() => navigate("/live")}
+        style={{
+          background: COLORS.accent,
+          color: "#000",
+          boxShadow: `0 10px 30px ${COLORS.accent}55`,
+          transition: "all 0.3s ease",
+          color: "#000",
+          border: "none",
+          padding: "14px 28px",
+          borderRadius: 8,
+          fontWeight: 700,
+          cursor: "pointer",
+        }}
+      >
+        Live Monitoring →
+      </button>
+
+      <button
+        onClick={() => navigate("/collect")}
+        style={{
+          border: `1px solid ${COLORS.border}`,
+          background: "transparent",
+          color: COLORS.text,
+          padding: "14px 28px",
+          borderRadius: 8,
+          cursor: "pointer",
+        }}
+      >
+        Collect Data
+      </button>
+    </div>
+  </div>
+
+  {/* RIGHT SIDE (Visual Box) */}
+  <div
+    style={{
+      height: 320,
+      borderRadius: 20,
+      background: `
+         linear-gradient(135deg, ${COLORS.accent}20, ${COLORS.accent2}20)`,
+         backdropFilter: "blur(10px)",
+      border: `1px solid ${COLORS.border}`,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      fontSize: 14,
+      color: COLORS.muted,
+    }}
+  >
+    EEG Visualization Area
+  </div>
+</div>
 
       {/* Hardware Pipeline */}
-      <div style={{ marginBottom: 80 }}>
+      {/* Hardware Pipeline - Redesigned */}
+<div style={{ marginBottom: 100 }}>
+  <div
+    style={{
+      textAlign: "center",
+      marginBottom: 40,
+      color: COLORS.muted,
+      fontSize: 12,
+      letterSpacing: 3,
+    }}
+  >
+    SYSTEM PIPELINE
+  </div>
+
+  <div
+    style={{
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "center",
+      position: "relative",
+      flexWrap: "wrap",
+      gap: 20,
+    }}
+  >
+    {/* Line */}
+    <div
+      style={{
+        position: "absolute",
+        top: "50%",
+        left: 0,
+        right: 0,
+        height: 2,
+        background: `linear-gradient(90deg, ${COLORS.accent}, ${COLORS.accent2})`,
+        opacity: 0.5,
+        zIndex: 0,
+      }}
+    />
+
+    {pipeline.map((p) => (
+      <div
+        key={p.step}
+        style={{
+          position: "relative",
+          zIndex: 1,
+          textAlign: "center",
+          flex: 1,
+          minWidth: 120,
+        }}
+      >
+        {/* Circle */}
+        <div
+          style={{
+            width: 40,
+            height: 40,
+            borderRadius: "50%",
+            margin: "0 auto 10px",
+            background: `linear-gradient(135deg, ${COLORS.accent}, ${COLORS.accent2})`,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            fontSize: 12,
+            fontWeight: "bold",
+            color: "#000",
+            boxShadow: `0 0 15px ${COLORS.accent}`,
+          }}
+        >
+          {p.step}
+        </div>
+
+        {/* Label */}
+        <div
+          style={{
+            color: "#fff",
+            fontSize: 13,
+            fontWeight: 600,
+          }}
+        >
+          {p.label}
+        </div>
+
+        {/* Sub */}
         <div
           style={{
             color: COLORS.muted,
-            fontFamily: "'Space Mono', monospace",
-            fontSize: 10,
-            letterSpacing: 4,
-            marginBottom: 24,
-            textAlign: "center",
+            fontSize: 11,
+            marginTop: 4,
           }}
         >
-          HARDWARE PIPELINE
-        </div>
-        <div
-          style={{
-            display: "flex",
-            gap: 0,
-            alignItems: "center",
-            flexWrap: "wrap",
-            justifyContent: "center",
-          }}
-        >
-          {pipeline.map((p, i) => (
-            <div key={p.step} style={{ display: "flex", alignItems: "center" }}>
-              <div
-                style={{
-                  background: COLORS.card,
-                  border: `1px solid ${COLORS.border}`,
-                  borderRadius: 8,
-                  padding: "16px 20px",
-                  textAlign: "center",
-                  minWidth: 100,
-                }}
-              >
-                <div
-                  style={{
-                    color: COLORS.accent,
-                    fontFamily: "'Space Mono', monospace",
-                    fontSize: 9,
-                    letterSpacing: 2,
-                    marginBottom: 6,
-                  }}
-                >
-                  {p.step}
-                </div>
-                <div
-                  style={{
-                    color: "#fff",
-                    fontFamily: "'Syne', sans-serif",
-                    fontSize: 14,
-                    fontWeight: 700,
-                  }}
-                >
-                  {p.label}
-                </div>
-                <div
-                  style={{
-                    color: COLORS.muted,
-                    fontSize: 10,
-                    marginTop: 4,
-                    fontFamily: "monospace",
-                  }}
-                >
-                  {p.sub}
-                </div>
-              </div>
-              {i < pipeline.length - 1 && (
-                <div
-                  style={{
-                    color: COLORS.accent,
-                    fontSize: 18,
-                    padding: "0 8px",
-                    opacity: 0.5,
-                  }}
-                >
-                  →
-                </div>
-              )}
-            </div>
-          ))}
+          {p.sub}
         </div>
       </div>
-
+    ))}
+  </div>
+</div>
       {/* Feature Cards */}
       <div
         style={{
@@ -229,46 +281,66 @@ export default function HomePage() {
           marginBottom: 80,
         }}
       >
-        {features.map((f) => (
-          <div
-            key={f.title}
-            style={{
-              background: COLORS.card,
-              border: `1px solid ${f.color}22`,
-              borderRadius: 12,
-              padding: 28,
-            }}
-          >
-            <div style={{ fontSize: 28, marginBottom: 12 }}>{f.icon}</div>
-            <h3
-              style={{
-                color: "#fff",
-                fontFamily: "'Syne', sans-serif",
-                fontSize: 16,
-                fontWeight: 700,
-                margin: "0 0 10px",
-              }}
-            >
-              {f.title}
-            </h3>
-            <p
-              style={{
-                color: COLORS.muted,
-                fontSize: 13,
-                lineHeight: 1.6,
-                margin: 0,
-              }}
-            >
-              {f.desc}
-            </p>
-          </div>
-        ))}
+       {features.map((f) => (
+  <div
+    key={f.title}
+    className="card-hover"
+    style={{
+      background: COLORS.card,
+      border: `1px solid ${COLORS.border}`,
+      transition: "all 0.3s ease",
+      backdropFilter: "blur(12px)",
+      borderRadius: 16,
+      padding: 30,
+      position: "relative",
+      overflow: "hidden",
+    }}
+  >
+    {/* Glow effect */}
+    <div
+      style={{
+        position: "absolute",
+        top: -50,
+        right: -50,
+        width: 120,
+        height: 120,
+        background: f.color,
+        opacity: 0.15,
+        filter: "blur(60px)",
+      }}
+    />
+
+    <div style={{ fontSize: 32, marginBottom: 16 }}>{f.icon}</div>
+
+    <h3
+      style={{
+        color: "#fff",
+        fontSize: 17,
+        fontWeight: 700,
+        marginBottom: 10,
+      }}
+    >
+      {f.title}
+    </h3>
+
+    <p
+      style={{
+        color: COLORS.muted,
+        fontSize: 13,
+        lineHeight: 1.7,
+      }}
+    >
+      {f.desc}
+    </p>
+  </div>
+))}
       </div>
 
       {/* Why It Matters */}
       <div
-        style={{
-          background: `linear-gradient(135deg, ${COLORS.accent}0a, ${COLORS.accent2}0a)`,
+       className="card-hover"
+       style={{
+      background: `linear-gradient(135deg, ${COLORS.accent}0a, ${COLORS.accent2}0a)`,
           border: `1px solid ${COLORS.accent}22`,
           borderRadius: 16,
           padding: 48,
@@ -340,6 +412,7 @@ export default function HomePage() {
           </p>
         </div>
       </div>
+    </div>
     </div>
   );
 }

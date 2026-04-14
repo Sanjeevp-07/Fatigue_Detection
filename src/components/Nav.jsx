@@ -11,14 +11,16 @@ export default function Nav() {
   const { pathname } = useLocation();
 
   return (
+    
     <nav
       style={{
         display: "flex",
         alignItems: "center",
         gap: 0,
-        padding: "0 40px",
-        height: 60,
-        background: "#04080f",
+        padding: "0 60px",
+        height: 70,
+        background: "rgba(4, 8, 15, 0.7)",
+        boxShadow: "0 8px 32px rgba(0,0,0,0.3)",
         borderBottom: `1px solid ${COLORS.border}`,
         position: "sticky",
         top: 0,
@@ -45,7 +47,7 @@ export default function Nav() {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            boxShadow: `0 0 12px ${COLORS.accent}66`,
+            boxShadow: `0 0 20px ${COLORS.accent}, 0 0 40px ${COLORS.accent}55`,
           }}
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
@@ -61,7 +63,8 @@ export default function Nav() {
           style={{
             color: COLORS.accent,
             fontFamily: "'Space Mono', monospace",
-            fontSize: 13,
+            fontSize: 14,
+            textTransform: "uppercase",
             letterSpacing: 3,
             fontWeight: 700,
           }}
@@ -72,33 +75,37 @@ export default function Nav() {
 
       {/* Nav Links */}
       {links.map((l) => (
-        <Link
-          key={l.path}
-          to={l.path}
-          style={{
-            background: "none",
-            border: "none",
-            borderBottom:
-              pathname === l.path
-                ? `2px solid ${COLORS.accent}`
-                : "2px solid transparent",
-            color: pathname === l.path ? COLORS.accent : COLORS.muted,
-            fontFamily: "'Space Mono', monospace",
-            fontSize: 11,
-            letterSpacing: 3,
-            cursor: "pointer",
-            padding: "0 20px",
-            height: 60,
-            display: "flex",
-            alignItems: "center",
-            textDecoration: "none",
-            transition: "all 0.2s",
-          }}
-        >
-          {l.label}
-        </Link>
-      ))}
-
+  <Link
+    key={l.path}
+    to={l.path}
+    onMouseEnter={(e) => (e.target.style.color = COLORS.accent)}
+    onMouseLeave={(e) =>
+      (e.target.style.color =
+        pathname === l.path ? COLORS.accent : COLORS.muted)
+    }
+    style={{
+      background: "none",
+      border: "none",
+      borderBottom:
+        pathname === l.path
+          ? `2px solid ${COLORS.accent}`
+          : "2px solid transparent",
+      color: pathname === l.path ? COLORS.accent : COLORS.muted,
+      fontFamily: "'Space Mono', monospace",
+      fontSize: 12,
+      letterSpacing: 2,
+      cursor: "pointer",
+      padding: "0 20px",
+      height: 60,
+      display: "flex",
+      alignItems: "center",
+      textDecoration: "none",
+      transition: "all 0.3s ease",
+    }}
+  >
+    {l.label}
+  </Link>
+))}
       {/* Status Indicator */}
       <div
         style={{
@@ -110,11 +117,11 @@ export default function Nav() {
       >
         <div
           style={{
-            width: 8,
-            height: 8,
+            width: 10,
+            height: 10,
             borderRadius: "50%",
             background: COLORS.accent3,
-            boxShadow: `0 0 8px ${COLORS.accent3}`,
+            boxShadow: `0 0 10px ${COLORS.accent3}, 0 0 20px ${COLORS.accent3}`,
             animation: "pulse 2s infinite",
           }}
         />
