@@ -27,3 +27,14 @@ export default defineConfig([
     },
   },
 ])
+
+export function extractFeatures(ch1, ch2, ch3) {
+  const combined = [...ch1, ...ch2, ...ch3];
+
+  // pad or trim to 501
+  if (combined.length >= 501) {
+    return combined.slice(-501);
+  } else {
+    return [...combined, ...Array(501 - combined.length).fill(0)];
+  }
+}

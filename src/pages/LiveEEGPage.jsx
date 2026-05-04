@@ -2,23 +2,29 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import EEGChart from "../components/EEGChart";
 import StatPill from "../components/StatPill";
 import { COLORS, SAMPLE_RATE, BUFFER_SIZE } from "../constants/theme";
-import { generateEEGSample } from "../utils/eegUtils";
+import { generateEEGSample, extractFeatures } from "../utils/eegUtils";
 
 export default function LiveEEGPage() {
   const [ch1, setCh1] = useState([]);
   const [ch2, setCh2] = useState([]);
   const [ch3, setCh3] = useState([]);
-  const [connected, setConnected] = useState(false);
+  const [connected, setConnected]   = useState(false);
   const [sampleRate, setSampleRate] = useState(0);
-  const [stats, setStats] = useState({ ch1: 0, ch2: 0, ch3: 0 });
+  const [stats, setStats]           = useState({ ch1: 0, ch2: 0, ch3: 0 });
   const [portReader, setPortReader] = useState(null);
   const [useSimulation, setUseSimulation] = useState(false);
 
-  const tRef = useRef(0);
-  const simRef = useRef(null);
-  const sampleCountRef = useRef(0);
-  const lastSecRef = useRef(Date.now());
+  // ── Prediction state (was accidentally outside the component) ──────────────
+  const [prediction, setPrediction]       = useState(null);
+  const [predLoading, setPredLoading]     = useState(false);
+  const [predError,   setPredError]       = useState(null);
 
+  const tRef           = useRef(0);
+  const simRef         = useRef(null);
+  const sampleCountRef = useRef(0);
+  const lastSecRef     = useRef(Date.now());
+
+  // ── EEG data helpers ───────────────────────────────────────────────────────
   const pushSample = useCallback((s) => {
     setCh1((p) => [...p.slice(-BUFFER_SIZE), s.ch1]);
     setCh2((p) => [...p.slice(-BUFFER_SIZE), s.ch2]);
@@ -33,10 +39,56 @@ export default function LiveEEGPage() {
     if (now - lastSecRef.current >= 1000) {
       setSampleRate(sampleCountRef.current);
       sampleCountRef.current = 0;
-      lastSecRef.current = now;
+      lastSecRef.current     = now;
     }
   }, []);
 
+  // ── Backend call ───────────────────────────────────────────────────────────
+  // ── Backend call ───────────────────────────────────────────────────────────
+const predLoadingRef = useRef(false);
+
+const sendToBackend = useCallback(async (c1, c2, c3) => {
+  if (predLoadingRef.current) return;
+  const features = extractFeatures(c1, c2, c3);
+  predLoadingRef.current = true;
+  setPredLoading(true);
+  setPredError(null);
+  try {
+    const res = await fetch("http://127.0.0.1:5000/predict", {
+      method:  "POST",
+      headers: { "Content-Type": "application/json" },
+      body:    JSON.stringify({ input: features }),
+    });
+    if (!res.ok) throw new Error(`Server error ${res.status}`);
+    const data = await res.json();
+    setPrediction(data);
+  } catch (err) {
+    console.error("API Error:", err);
+    setPredError("Could not reach backend — is Flask running on port 5000?");
+  } finally {
+    predLoadingRef.current = false;
+    setPredLoading(false);
+  }
+}, []);
+
+// ── Poll backend every 3 s ─────────────────────────────────────────────────
+const ch1Ref = useRef(ch1);
+const ch2Ref = useRef(ch2);
+const ch3Ref = useRef(ch3);
+
+useEffect(() => { ch1Ref.current = ch1; }, [ch1]);
+useEffect(() => { ch2Ref.current = ch2; }, [ch2]);
+useEffect(() => { ch3Ref.current = ch3; }, [ch3]);
+
+useEffect(() => {
+  const interval = setInterval(() => {
+    if (ch1Ref.current.length > 10) {
+      sendToBackend(ch1Ref.current, ch2Ref.current, ch3Ref.current);
+    }
+  }, 3000);
+  return () => clearInterval(interval);
+}, [sendToBackend]);
+  // ── Simulation ─────────────────────────────────────────────────────────────
   const startSimulation = useCallback(() => {
     setUseSimulation(true);
     setConnected(true);
@@ -52,12 +104,11 @@ export default function LiveEEGPage() {
     setUseSimulation(false);
   }, []);
 
+  // ── Serial connection ──────────────────────────────────────────────────────
   const connectSerial = async () => {
     try {
       if (!navigator.serial) {
-        alert(
-          "Web Serial API not supported. Use Chrome or Edge.\nStarting simulation instead."
-        );
+        alert("Web Serial API not supported. Use Chrome or Edge.\nStarting simulation instead.");
         startSimulation();
         return;
       }
@@ -102,75 +153,75 @@ export default function LiveEEGPage() {
     setConnected(false);
   };
 
-  useEffect(() => () => clearInterval(simRef.current), []);
-
   const channels = [
     { data: ch1, color: COLORS.ch1, label: "CH1 · Oz (Occipital)" },
     { data: ch2, color: COLORS.ch2, label: "CH2 · Left Temporal" },
     { data: ch3, color: COLORS.ch3, label: "CH3 · Right Temporal" },
   ];
 
+  // ── Prediction card colours ────────────────────────────────────────────────
+  const isFatigued  = prediction?.prediction === 1;
+  const predColor   = isFatigued ? "#f87171" : "#22c55e";
+  const predGlow    = isFatigued ? "rgba(248,113,113,0.25)" : "rgba(34,197,94,0.25)";
+
+  // ── Render ─────────────────────────────────────────────────────────────────
   return (
-    <div style={{ 
-      minHeight: "100vh",
-      background: `
-        radial-gradient(circle at 10% 20%, rgba(99,102,241,0.15), transparent 40%),
-        radial-gradient(circle at 90% 10%, rgba(236,72,153,0.12), transparent 40%),
-        linear-gradient(135deg, #020617, #0f172a) `,
-        padding: "40px",
-    }}
-  >
-      {/* Header */}
-      <div
-  style={{
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 20,
-    padding: "12px 18px",
-    borderRadius: 12,
-    background: "rgba(255,255,255,0.05)",
-    border: `1px solid ${COLORS.border}`,
-  }}
->
-  {/* Left */}
-  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
     <div
       style={{
-        width: 10,
-        height: 10,
-        borderRadius: "50%",
-        background: connected ? "#22c55e" : "#64748b",
-        boxShadow: connected ? "0 0 12px #22c55e" : "none",
-        animation: connected ? "pulse 1.2s infinite" : "none",
+        minHeight: "100vh",
+        background: `
+          radial-gradient(circle at 10% 20%, rgba(99,102,241,0.15), transparent 40%),
+          radial-gradient(circle at 90% 10%, rgba(236,72,153,0.12), transparent 40%),
+          linear-gradient(135deg, #020617, #0f172a)`,
+        padding: "40px",
       }}
-    />
-    <span style={{ color: "#fff", fontWeight: 600 }}>
-      {connected ? "LIVE EEG STREAM" : "IDLE"}
-    </span>
-  </div>
+    >
+      {/* ── Status bar ── */}
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: 20,
+          padding: "12px 18px",
+          borderRadius: 12,
+          background: "rgba(255,255,255,0.05)",
+          border: `1px solid ${COLORS.border}`,
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <div
+            style={{
+              width: 10,
+              height: 10,
+              borderRadius: "50%",
+              background: connected ? "#22c55e" : "#64748b",
+              boxShadow: connected ? "0 0 12px #22c55e" : "none",
+              animation: connected ? "pulse 1.2s infinite" : "none",
+            }}
+          />
+          <span style={{ color: "#fff", fontWeight: 600 }}>
+            {connected ? "LIVE EEG STREAM" : "IDLE"}
+          </span>
+        </div>
+        <div style={{ display: "flex", gap: 20 }}>
+          <span style={{ color: COLORS.muted, fontSize: 12 }}>{sampleRate} Hz</span>
+          <span style={{ color: COLORS.muted, fontSize: 12 }}>3 Channels</span>
+        </div>
+      </div>
 
-  {/* Right */}
-  <div style={{ display: "flex", gap: 20 }}>
-    <span style={{ color: COLORS.muted, fontSize: 12 }}>
-      {sampleRate} Hz
-    </span>
-    <span style={{ color: COLORS.muted, fontSize: 12 }}>
-      3 Channels
-    </span>
-  </div>
-</div>
-        <div
-          className="glass-card"
-          style={{
+      {/* ── Header card ── */}
+      <div
+        className="glass-card"
+        style={{
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
           marginBottom: 32,
           padding: 20,
           borderRadius: 16,
-  }}
->
+        }}
+      >
         <div>
           <h2
             style={{
@@ -188,12 +239,7 @@ export default function LiveEEGPage() {
           </p>
         </div>
         <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-          <StatPill
-            label="SAMPLE RATE"
-            value={sampleRate}
-            color={COLORS.accent}
-            unit="Hz"
-          />
+          <StatPill label="SAMPLE RATE" value={sampleRate} color={COLORS.accent} unit="Hz" />
           <StatPill
             label="STATUS"
             value={connected ? "LIVE" : "IDLE"}
@@ -202,32 +248,31 @@ export default function LiveEEGPage() {
         </div>
       </div>
 
-      {/* Connection Controls */}
-        <div
-          className="glass-card"
-          style={{
+      {/* ── Connection controls ── */}
+      <div
+        className="glass-card"
+        style={{
           display: "flex",
           gap: 12,
           marginBottom: 24,
           flexWrap: "wrap",
           padding: 16,
           borderRadius: 16,
-  }}
->
+        }}
+      >
         {!connected ? (
           <>
             <button
               onClick={connectSerial}
               style={{
-              background: "linear-gradient(135deg, #6366f1, #ec4899)",
-              color: "#fff",
-              border: "none",
-              padding: "12px 26px",
-              borderRadius: 10,
-              cursor: "pointer",
-              fontWeight: 600,
-              transition: "0.3s",
-}}
+                background: "linear-gradient(135deg, #6366f1, #ec4899)",
+                color: "#fff",
+                border: "none",
+                padding: "12px 26px",
+                borderRadius: 10,
+                cursor: "pointer",
+                fontWeight: 600,
+              }}
             >
               ⚡ CONNECT ESP32 (USB Serial)
             </button>
@@ -252,13 +297,13 @@ export default function LiveEEGPage() {
           <button
             onClick={disconnect}
             style={{
-            background: "rgba(255,255,255,0.05)",
-            color: "#fff",
-            border: "1px solid rgba(255,255,255,0.1)",
-            padding: "12px 26px",
-            borderRadius: 10,
-            cursor: "pointer",
-}}          
+              background: "rgba(255,255,255,0.05)",
+              color: "#fff",
+              border: "1px solid rgba(255,255,255,0.1)",
+              padding: "12px 26px",
+              borderRadius: 10,
+              cursor: "pointer",
+            }}
           >
             ■ DISCONNECT
           </button>
@@ -266,90 +311,71 @@ export default function LiveEEGPage() {
         {useSimulation && (
           <div
             style={{
-            background: "rgba(255,0,0,0.1)",
-            color: "#f87171",
-            border: "1px solid rgba(248,113,113,0.3)",
-            padding: "12px 26px",
-            borderRadius: 10,
-            cursor: "pointer",
-}}
+              background: "rgba(255,0,0,0.1)",
+              color: "#f87171",
+              border: "1px solid rgba(248,113,113,0.3)",
+              padding: "12px 26px",
+              borderRadius: 10,
+            }}
           >
             ⚠ SIMULATION MODE — Connect real ESP32 for actual EEG data
           </div>
         )}
       </div>
-      <div style={{ marginBottom: 20 }}>
-  <div
-    style={{
-      display: "flex",
-      justifyContent: "space-between",
-      marginBottom: 6,
-    }}
-  >
-    <span style={{ color: COLORS.muted, fontSize: 11 }}>
-      SIGNAL QUALITY
-    </span>
-    <span style={{ color: COLORS.accent, fontSize: 11 }}>
-      {connected ? "GOOD" : "NO SIGNAL"}
-    </span>
-  </div>
 
-  <div
-    style={{
-      height: 6,
-      borderRadius: 4,
-      background: "#0e2040",
-      overflow: "hidden",
-    }}
-  >
-    <div
-      style={{
-        width: connected ? "80%" : "10%",
-        height: "100%",
-        background: `linear-gradient(90deg, ${COLORS.accent}, ${COLORS.accent2})`,
-        transition: "0.5s",
-      }}
-    />
-  </div>
-</div>
-      {/* Channel Amplitude Stats */}
+      {/* ── Signal quality bar ── */}
+      <div style={{ marginBottom: 20 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
+          <span style={{ color: COLORS.muted, fontSize: 11 }}>SIGNAL QUALITY</span>
+          <span style={{ color: COLORS.accent, fontSize: 11 }}>
+            {connected ? "GOOD" : "NO SIGNAL"}
+          </span>
+        </div>
+        <div
+          style={{ height: 6, borderRadius: 4, background: "#0e2040", overflow: "hidden" }}
+        >
+          <div
+            style={{
+              width: connected ? "80%" : "10%",
+              height: "100%",
+              background: `linear-gradient(90deg, ${COLORS.accent}, ${COLORS.accent2})`,
+              transition: "0.5s",
+            }}
+          />
+        </div>
+      </div>
+
+      {/* ── Amplitude stats ── */}
       <div style={{ display: "flex", gap: 12, marginBottom: 24, flexWrap: "wrap" }}>
         <StatPill label="CH1 AMPLITUDE" value={stats.ch1} color={COLORS.ch1} unit="μV" />
         <StatPill label="CH2 AMPLITUDE" value={stats.ch2} color={COLORS.ch2} unit="μV" />
         <StatPill label="CH3 AMPLITUDE" value={stats.ch3} color={COLORS.ch3} unit="μV" />
       </div>
 
-      {/* EEG Charts */}
-      
+      {/* ── EEG charts ── */}
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         {channels.map((ch) => (
           <div
             key={ch.label}
             className="glass-card"
             style={{
-               border: `1px solid ${ch.color}33`,
-               backgroundImage: `
-  linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
-  linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)
-`,
-backgroundSize: "20px 20px",
-               borderRadius: 16,
-               padding: "14px 18px",
-               overflow: "hidden",
-               backdropFilter: "blur(14px)",
-  }}
->
-            <EEGChart
-              data={ch.data}
-              color={ch.color}
-              label={ch.label}
-              height={130}
-            />
+              border: `1px solid ${ch.color}33`,
+              backgroundImage: `
+                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)`,
+              backgroundSize: "20px 20px",
+              borderRadius: 16,
+              padding: "14px 18px",
+              overflow: "hidden",
+              backdropFilter: "blur(14px)",
+            }}
+          >
+            <EEGChart data={ch.data} color={ch.color} label={ch.label} height={130} />
           </div>
         ))}
       </div>
 
-      {/* Time scale */}
+      {/* ── Time scale ── */}
       <div
         style={{
           display: "flex",
@@ -372,6 +398,66 @@ backgroundSize: "20px 20px",
           </span>
         ))}
       </div>
+
+      {/* ── Prediction card (was outside component before) ── */}
+      {(prediction || predLoading || predError) && (
+        <div
+          style={{
+            marginTop: 28,
+            padding: "20px 28px",
+            borderRadius: 16,
+            background: prediction ? `${predGlow}` : "rgba(255,255,255,0.03)",
+            border: `1px solid ${prediction ? predColor + "55" : COLORS.border}`,
+            textAlign: "center",
+            backdropFilter: "blur(14px)",
+            transition: "all 0.5s ease",
+          }}
+        >
+          {predLoading && !prediction && (
+            <p style={{ color: COLORS.muted, fontSize: 13, margin: 0 }}>
+              ⏳ Analysing EEG…
+            </p>
+          )}
+          {predError && (
+            <p style={{ color: "#f87171", fontSize: 13, margin: 0 }}>⚠ {predError}</p>
+          )}
+          {prediction && (
+            <>
+              <h3
+                style={{
+                  color: predColor,
+                  fontSize: 22,
+                  fontFamily: "'Space Mono', monospace",
+                  fontWeight: 700,
+                  margin: "0 0 8px",
+                  textShadow: `0 0 16px ${predColor}`,
+                }}
+              >
+                {isFatigued ? "😴 FATIGUED" : "⚡ ALERT"}
+              </h3>
+              <p style={{ color: COLORS.muted, fontSize: 13, margin: 0 }}>
+                Confidence:{" "}
+                <span style={{ color: predColor, fontWeight: 600 }}>
+                  {(prediction.confidence * 100).toFixed(1)}%
+                </span>
+                {prediction.demo_mode && (
+                  <span
+                    style={{
+                      marginLeft: 10,
+                      fontSize: 10,
+                      color: "#94a3b8",
+                      fontFamily: "'Space Mono', monospace",
+                      letterSpacing: 1,
+                    }}
+                  >
+                    [DEMO MODE]
+                  </span>
+                )}
+              </p>
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }

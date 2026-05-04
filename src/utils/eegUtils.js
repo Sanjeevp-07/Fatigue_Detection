@@ -31,3 +31,24 @@ export function exportSessionCSV(session) {
   a.click();
   URL.revokeObjectURL(url);
 }
+export function extractFeatures(ch1, ch2, ch3) {
+  const N = 167;
+ 
+  // Pad or trim each channel to exactly N samples
+  const pad = (arr) => {
+    if (arr.length >= N) return arr.slice(-N);
+    return [...Array(N - arr.length).fill(0), ...arr];
+  };
+ 
+  const c1 = pad(ch1);
+  const c2 = pad(ch2);
+  const c3 = pad(ch3);
+ 
+  // Zip into [[c1_t0, c2_t0, c3_t0], [c1_t1, c2_t1, c3_t1], ...]
+  const window = [];
+  for (let i = 0; i < N; i++) {
+    window.push([c1[i], c2[i], c3[i]]);
+  }
+ 
+  return window; // shape: (167, 3) — matches model input
+}
