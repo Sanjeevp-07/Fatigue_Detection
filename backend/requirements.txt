@@ -2,3 +2,9 @@ flask>=3.0.0
 flask-cors>=4.0.0
 numpy>=1.26.0
 tensorflow>=2.16.0
+pandas
+
+
+
+In frontend i have used "lucide-react" install this as well using the command "npm install lucide-react"
+
