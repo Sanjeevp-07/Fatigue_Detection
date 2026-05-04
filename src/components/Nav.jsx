@@ -5,13 +5,13 @@ const links = [
   { label: "HOME", path: "/" },
   { label: "LIVE EEG", path: "/live" },
   { label: "DATA COLLECT", path: "/collect" },
+  { label: "ANALYZE", path: "/analyze" },
 ];
 
 export default function Nav() {
   const { pathname } = useLocation();
 
   return (
-    
     <nav
       style={{
         display: "flex",
@@ -75,37 +75,38 @@ export default function Nav() {
 
       {/* Nav Links */}
       {links.map((l) => (
-  <Link
-    key={l.path}
-    to={l.path}
-    onMouseEnter={(e) => (e.target.style.color = COLORS.accent)}
-    onMouseLeave={(e) =>
-      (e.target.style.color =
-        pathname === l.path ? COLORS.accent : COLORS.muted)
-    }
-    style={{
-      background: "none",
-      border: "none",
-      borderBottom:
-        pathname === l.path
-          ? `2px solid ${COLORS.accent}`
-          : "2px solid transparent",
-      color: pathname === l.path ? COLORS.accent : COLORS.muted,
-      fontFamily: "'Space Mono', monospace",
-      fontSize: 12,
-      letterSpacing: 2,
-      cursor: "pointer",
-      padding: "0 20px",
-      height: 60,
-      display: "flex",
-      alignItems: "center",
-      textDecoration: "none",
-      transition: "all 0.3s ease",
-    }}
-  >
-    {l.label}
-  </Link>
-))}
+        <Link
+          key={l.path}
+          to={l.path}
+          onMouseEnter={(e) => (e.target.style.color = COLORS.accent)}
+          onMouseLeave={(e) =>
+            (e.target.style.color =
+              pathname === l.path ? COLORS.accent : COLORS.muted)
+          }
+          style={{
+            background: "none",
+            border: "none",
+            borderBottom:
+              pathname === l.path
+                ? `2px solid ${COLORS.accent}`
+                : "2px solid transparent",
+            color: pathname === l.path ? COLORS.accent : COLORS.muted,
+            fontFamily: "'Space Mono', monospace",
+            fontSize: 12,
+            letterSpacing: 2,
+            cursor: "pointer",
+            padding: "0 20px",
+            height: 60,
+            display: "flex",
+            alignItems: "center",
+            textDecoration: "none",
+            transition: "all 0.3s ease",
+          }}
+        >
+          {l.label}
+        </Link>
+      ))}
+
       {/* Status Indicator */}
       <div
         style={{
